@@ -9,7 +9,7 @@ import yt_dlp
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173","https://youtubedownload-snowy.vercel.app"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -89,17 +89,22 @@ def proses_batch(bid):
     else:
         opts["format"] = "best[height<=720]"
 
-    for item in b["items"]:
+    for idx, item in enumerate(b["items"]):
         item["status"] = "downloading"
+        sub = f'{folder}/{idx + 1}.txt'
+        os.makedirs(sub, exist_ok=True)
+        opts["outtmpl"] = f"{sub}/%(title).80s.%(ext)s"
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 ydl.download([item["url"]])
+            files = os.listdir(sub)
+            if not files:
+                raise Exception("File kosong")
+            item["file"] = files[0]
             item["status"] = "done"
         except Exception:
             item["status"] = "failed"
 
-    shutil.make_archive(folder, "zip", folder)
-    shutil.rmtree(folder, ignore_errors=True)
     b["status"] = "done"
 
 
