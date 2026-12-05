@@ -149,7 +149,7 @@ export default function App() {
           <section className="daftar" aria-live="polite">
             <div className="daftar-kepala">
               <h2>Daftar unduhan</h2>
-              <span>
+              <span className="">
                 {items.length}/{MAX_LIST}
               </span>
             </div>
@@ -159,7 +159,9 @@ export default function App() {
                 Belum ada link. Tempel link YouTube di atas untuk memulai.
               </p>
             ) : (
-              <ul>
+              <ul
+                className={`max-h-[300px]  !pr-5 ${items.length > 5 ? "overflow-y-auto " : ""}`}
+              >
                 {items.map((i) => (
                   <li key={i.url}>
                     <div className="info">
