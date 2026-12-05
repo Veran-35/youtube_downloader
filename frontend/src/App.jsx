@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import "./App.css";
-
-const API = import.meta.env.VITE_API_URL || "https://youtubedownload-snowy.vercel.app";
+import { API_BASE } from "./api/api";
+const API = API_BASE || "https://youtubedownload-snowy.vercel.app";
 const MAX_LIST = 20;
 const menit = (d) =>
   `${Math.floor(d / 60)} :${String(d % 60).padStart(2, "0")}`;
