@@ -1,4 +1,4 @@
-import os, re, uuid, shutil
+import os, re, uuid, shutil, tempfile
 from urllib.parse import urlparse
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,14 +9,15 @@ import yt_dlp
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173","https://youtubedownload-snowy.vercel.app"],
+    allow_origins=["http://localhost:5173", "https://youtubedownload-snowy.vercel.app"],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 MAX_DURASI = 20 * 60
-MAX_LIST = 10
-BASE = "/tmp/downloads"
+MAX_LIST = 20
+BASE = os.path.join(tempfile.gettempdir(), "downloads")
 os.makedirs(BASE, exist_ok=True)
 YT = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
 batches = {}
@@ -91,7 +92,7 @@ def proses_batch(bid):
 
     for idx, item in enumerate(b["items"]):
         item["status"] = "downloading"
-        sub = f'{folder}/{idx + 1}.txt'
+        sub = os.path.join(folder, str(idx + 1))
         os.makedirs(sub, exist_ok=True)
         opts["outtmpl"] = f"{sub}/%(title).80s.%(ext)s"
         try:
@@ -105,6 +106,8 @@ def proses_batch(bid):
         except Exception:
             item["status"] = "failed"
 
+    shutil.make_archive(folder, "zip", folder)
+    shutil.rmtree(folder, ignore_errors=True)
     b["status"] = "done"
 
 
