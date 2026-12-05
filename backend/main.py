@@ -90,18 +90,17 @@ def proses_batch(bid):
     else:
         opts["format"] = "best[height<=720]"
 
-    for idx, item in enumerate(b["items"]):
+    opts["outtmpl"] = os.path.join(folder, "%(title).80s.%(ext)s")
+    for item in b["items"]:
         item["status"] = "downloading"
-        sub = os.path.join(folder, str(idx + 1))
-        os.makedirs(sub, exist_ok=True)
-        opts["outtmpl"] = f"{sub}/%(title).80s.%(ext)s"
+        before = set(os.listdir(folder))
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 ydl.download([item["url"]])
-            files = os.listdir(sub)
-            if not files:
+            created = sorted(set(os.listdir(folder)) - before)
+            if not created:
                 raise Exception("File kosong")
-            item["file"] = files[0]
+            item["file"] = created[0]
             item["status"] = "done"
         except Exception:
             item["status"] = "failed"
